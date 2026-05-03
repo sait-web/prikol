@@ -3,502 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>⚠️ СИСТЕМА ВЗЛОМАНА ⚠️</title>
+    <title>SECURE SHELL · REMOTE ACCESS</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none; /* чтобы текст нельзя было выделить как на настоящем взломе */
+            user-select: none; /* запрет выделения, как в терминале */
         }
 
         body {
+            background: #000000;
+            font-family: 'Courier New', 'Fira Code', 'Menlo', monospace;
             min-height: 100vh;
-            background: radial-gradient(circle at 20% 30%, #0a0f0a, #000000);
-            font-family: 'Courier New', 'Fira Code', monospace;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 20px;
             position: relative;
             overflow-x: hidden;
-            animation: bgPulse 4s infinite alternate;
         }
 
-        @keyframes bgPulse {
-            0% { background: radial-gradient(circle at 20% 30%, #0a1a0a, #000000); }
-            100% { background: radial-gradient(circle at 80% 70%, #0a1a0a, #000000); }
-        }
-
-        /* матричный дождь на заднем плане (CSS-only эффект) */
-        .matrix-bg {
+        /* матричный фон (очень тонкий) */
+        .matrix-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 20, 0, 0.2) 0px, rgba(0, 20, 0, 0.2) 2px, transparent 2px, transparent 8px);
             pointer-events: none;
             z-index: 0;
-            opacity: 0.15;
-            background: repeating-linear-gradient(0deg, #0f0 0px, #0f0 2px, transparent 2px, transparent 6px);
-            animation: matrixRain 0.5s linear infinite;
-        }
-
-        @keyframes matrixRain {
-            0% { background-position: 0 0; }
-            100% { background-position: 0 20px; }
         }
 
         .container {
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 560px;
-            background: rgba(0, 10, 0, 0.7);
-            backdrop-filter: blur(3px);
-            border: 2px solid #0f0;
-            border-radius: 24px;
-            padding: 20px 16px 28px;
-            box-shadow: 0 0 20px #0f0, inset 0 0 10px rgba(0,255,0,0.2);
-            animation: borderGlow 1.2s ease-in-out infinite alternate, containerFloat 3s ease-in-out infinite;
-            transition: all 0.2s;
+            max-width: 600px;
+            background: #0a0c0a;
+            border: 1px solid #1f3b1f;
+            border-radius: 12px;
+            padding: 20px 18px 24px;
+            box-shadow: 0 0 12px rgba(0, 80, 0, 0.3);
         }
 
-        @keyframes borderGlow {
-            0% { border-color: #0f0; box-shadow: 0 0 5px #0f0, inset 0 0 5px #0f0; }
-            100% { border-color: #0f0; box-shadow: 0 0 28px #0f0, inset 0 0 15px #0f0; }
-        }
-
-        @keyframes containerFloat {
-            0% { transform: translateY(0px); }
-            100% { transform: translateY(-8px); }
-        }
-
-        /* ASCII арт с анимацией мерцания */
-        .hacker-ascii {
-            font-size: 11px;
-            line-height: 1.2;
-            text-align: center;
-            color: #0f0;
+        /* заголовок — "терминал" */
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #1f3b1f;
+            padding-bottom: 10px;
             margin-bottom: 20px;
-            animation: glitchText 0.9s steps(1) infinite;
-            white-space: pre;
-            overflow-x: auto;
-            font-weight: bold;
+            font-size: 12px;
+            color: #2c6e2c;
         }
-
-        @keyframes glitchText {
-            0%, 100% { text-shadow: 2px 0 red, -2px 0 blue; opacity: 1; }
-            25% { text-shadow: -2px 0 red, 2px 0 blue; opacity: 0.9; }
-            50% { text-shadow: 2px 0 blue, -2px 0 red; opacity: 1; }
-            75% { text-shadow: -2px 0 blue, 2px 0 red; opacity: 0.95; }
-        }
-
-        h1 {
-            text-align: center;
+        .terminal-header span:first-child::before {
+            content: ">";
+            margin-right: 6px;
             color: #0f0;
-            font-size: clamp(1.4rem, 7vw, 2rem);
-            letter-spacing: 3px;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            animation: flicker 0.08s infinite alternate;
+        }
+        .terminal-header span:last-child {
+            letter-spacing: 1px;
         }
 
-        @keyframes flicker {
-            0% { opacity: 1; text-shadow: 0 0 3px #0f0; }
-            100% { opacity: 0.85; text-shadow: 0 0 8px #0f0; }
-        }
-
-        /* терминал с логами */
-        .terminal {
-            background: #001000;
-            border-left: 4px solid #0f0;
-            padding: 12px;
-            margin-bottom: 18px;
-            border-radius: 8px;
-            max-height: 300px;
+        /* окно вывода команд */
+        .log-window {
+            background: #030503;
+            border: 1px solid #1a3b1a;
+            padding: 14px 12px;
+            min-height: 320px;
+            max-height: 55vh;
             overflow-y: auto;
-            font-size: clamp(10px, 4vw, 14px);
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            font-size: clamp(11px, 3.8vw, 14px);
+            line-height: 1.45;
+            color: #2ea02e;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
         }
 
-        .terminal p {
-            margin: 8px 0;
-            color: #0f0;
-            font-family: monospace;
+        .log-line {
+            margin: 6px 0;
+            white-space: pre-wrap;
             word-break: break-word;
-            animation: fadeSlide 0.3s ease-out;
+            font-family: monospace;
+            border-left: 2px solid #1f5f1f;
+            padding-left: 8px;
+            opacity: 0;
+            animation: fadeInLine 0.2s forwards;
         }
-
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateX(-10px); }
+        @keyframes fadeInLine {
+            from { opacity: 0; transform: translateX(-6px); }
             to { opacity: 1; transform: translateX(0); }
         }
 
-        /* progress-бар с анимацией полосы движения */
+        /* мигающий курсор в конце */
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: #2ea02e;
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+            margin-left: 4px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* индикатор прогресса — в стиле hex dump */
         .progress-block {
-            margin: 16px 0;
+            margin: 20px 0 15px;
         }
         .progress-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
+            color: #6f9e6f;
+            font-size: 10px;
+            letter-spacing: 1px;
             margin-bottom: 6px;
-            color: #0f0;
-            animation: blinkText 1s step-end infinite;
+            text-transform: uppercase;
+            font-family: monospace;
         }
-        @keyframes blinkText {
-            50% { opacity: 0.5; }
-        }
-        .progress-bar-container {
-            background: #1a2a1a;
-            border-radius: 20px;
-            height: 20px;
-            overflow: hidden;
-            border: 1px solid #0f0;
+        .progress-bar {
+            background: #0e1a0e;
+            border: 1px solid #2e5e2e;
+            height: 14px;
+            width: 100%;
         }
         .progress-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #0f0, #5f5, #0f0);
-            background-size: 200% 100%;
-            animation: shimmer 1.2s infinite linear, fillWidth linear forwards;
-            border-radius: 20px;
-        }
-        @keyframes shimmer {
-            0% { background-position: 0% 0; }
-            100% { background-position: 200% 0; }
+            background: #2ea02e;
+            transition: width 0.08s linear;
         }
 
-        /* анимированная кнопка паники */
-        .panic-btn {
-            text-align: center;
-            margin: 20px 0 10px;
+        /* кнопка abort — суровая, без мигания */
+        .action-btn {
+            text-align: right;
+            margin-top: 12px;
         }
         button {
-            background: black;
-            border: 2px solid #0f0;
-            color: #0f0;
-            padding: 10px 18px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 1.2rem;
+            background: transparent;
+            border: 1px solid #3c6e3c;
+            color: #7fb27f;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 8px 20px;
             cursor: pointer;
-            transition: all 0.2s;
-            animation: btnPulse 1.5s infinite;
-            border-radius: 40px;
-            width: 80%;
             text-transform: uppercase;
             letter-spacing: 2px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #1e3a1e;
+            color: #9fdf9f;
+            border-color: #6fbf6f;
         }
         button:active {
-            transform: scale(0.96);
-        }
-        @keyframes btnPulse {
-            0% { box-shadow: 0 0 0 0 #0f0; background: black; }
-            70% { box-shadow: 0 0 0 12px rgba(0,255,0,0); background: #0a1f0a; }
-            100% { box-shadow: 0 0 0 0 rgba(0,255,0,0); background: black; }
+            transform: scale(0.97);
         }
 
-        /* вращающиеся хаотичные элементы */
-        .glitch-overlay {
+        /* футер */
+        .status-bar {
+            margin-top: 18px;
+            font-size: 9px;
+            color: #2f4f2f;
+            text-align: center;
+            border-top: 1px solid #1f3b1f;
+            padding-top: 12px;
+        }
+
+        /* предупреждение для ПК */
+        .denied {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
-            z-index: 10;
-            background: repeating-linear-gradient(0deg, rgba(0,255,0,0.05) 0px, rgba(0,255,0,0.05) 2px, transparent 2px, transparent 8px);
-            animation: scanlines 0.15s linear infinite;
-        }
-
-        @keyframes scanlines {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(4px); }
-        }
-
-        /* случайный баг экрана (CSS микро-анимации) */
-        .screen-shake {
-            animation: shake 0.3s ease-in-out 2;
-        }
-        @keyframes shake {
-            0% { transform: translate(1px, 0); }
-            50% { transform: translate(-1px, 2px); }
-            100% { transform: translate(0, -1px); }
-        }
-
-        /* подсказка для десктопа / не мобильных */
-        .mobile-warning {
             background: #000;
-            border: 2px solid red;
-            color: red;
+            color: #2e6e2e;
+            font-family: monospace;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
             text-align: center;
+            font-size: 16px;
             padding: 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            z-index: 20;
         }
-
-        /* скрываем предупреждение на мобильных */
         @media (max-width: 768px) {
-            .mobile-warning {
+            .denied.mobile-only {
                 display: none;
             }
-        }
-
-        /* акцент на малых экранах */
-        @media (max-width: 480px) {
-            .container { padding: 12px; }
-            .terminal { max-height: 240px; }
-            button { width: 100%; }
         }
     </style>
 </head>
 <body>
-
-<div class="matrix-bg"></div>
-<div class="glitch-overlay"></div>
-
-<div class="container" id="mainContainer">
-    <div class="hacker-ascii">
-╦ ╦┌─┐┌┐┌┌─┐┬─┐  ┌─┐┬─┐┌─┐┌┬┐┌─┐┌┬┐
-╠═╣├─┤│││├┤ ├┬┘  ├─┘├┬┘│ ││││├─┤ ││
-╩ ╩┴ ┴┘└┘└─┘┴└─  ┴  ┴└─└─┘┴ ┴┴ ┴─┴┘
+<div class="matrix-overlay"></div>
+<div class="container" id="terminalRoot">
+    <div class="terminal-header">
+        <span>ROOT@exploit :: /dev/nfc</span>
+        <span>0x7F3A:9C2B</span>
     </div>
-    <h1>⚠️ СИСТЕМА КОМПРОМЕТИРОВАНА ⚠️</h1>
-    
-    <div class="terminal" id="logArea">
-        <p>[+] Инициализация эксплойта...</p>
-        <p>[+] Обнаружено устройство: <span id="deviceInfo">Mobile ARM64</span></p>
-        <p>[+] Получение UID чипа NFC...</p>
+    <div class="log-window" id="logWindow">
+        <!-- строки будут добавляться сюда динамически -->
+        <div class="log-line">[>] INITIALIZING SECURE CHANNEL...<span class="cursor"></span></div>
     </div>
-
     <div class="progress-block">
-        <div class="progress-label">
-            <span>⟳ СБОР ДАННЫХ</span>
-            <span id="progressPercent">0%</span>
-        </div>
-        <div class="progress-bar-container">
-            <div class="progress-fill" id="progressFillBar" style="width:0%"></div>
-        </div>
+        <div class="progress-label">⟡ DUMP PROGRESS ⟡</div>
+        <div class="progress-bar"><div class="progress-fill" id="hackFill"></div></div>
     </div>
-
-    <div class="panic-btn">
-        <button id="panicButton">🚨 ПАНИКА : ОТМЕНА 🚨</button>
+    <div class="action-btn">
+        <button id="abortBtn">ABORT SEQUENCE</button>
     </div>
-    <div style="text-align: center; font-size: 9px; margin-top: 16px; color: #2a6b2a; animation: blinkText 2s infinite;">
-        ⚡ root access | encrypted channel ⚡
+    <div class="status-bar">
+        NFC_UID: 04:A7:3C:2B:FF:D1:9A:0E | ENC:AES-256 | TUNNEL: ACTIVE
     </div>
 </div>
 
-<!-- сообщение для ПК/десктоп (пользователь не должен видеть сайт вне телефона) -->
-<div class="mobile-warning" id="desktopWarning" style="display: none;">
-    ⚠️ ДОСТУП ТОЛЬКО С МОБИЛЬНОГО УСТРОЙСТВА ⚠️<br>
-    Этот сайт оптимизирован для телефонов и Android/iOS.
+<div class="denied" id="pcBlock">
+    [ ACCESS DENIED ]<br/>
+    This interface is restricted to mobile devices.<br/>
+    NFC exploit requires physical interaction.
 </div>
 
 <script>
     (function() {
-        // === ПРОВЕРКА ТОЛЬКО НА ТЕЛЕФОНЕ ===
+        // проверка на мобильное устройство (строгая)
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS/i.test(navigator.userAgent);
         if (!isMobile) {
-            // Если открыто с компьютера – скрываем основной контент и показываем угрозу
-            document.querySelector('.container').style.display = 'none';
-            const warningDiv = document.getElementById('desktopWarning');
-            warningDiv.style.display = 'flex';
-            warningDiv.style.alignItems = 'center';
-            warningDiv.style.justifyContent = 'center';
-            warningDiv.style.height = '100vh';
-            warningDiv.style.width = '100vw';
-            warningDiv.style.position = 'fixed';
-            warningDiv.style.top = '0';
-            warningDiv.style.left = '0';
-            warningDiv.style.backgroundColor = '#000';
-            warningDiv.style.zIndex = '9999';
+            document.getElementById('terminalRoot').style.display = 'none';
+            const block = document.getElementById('pcBlock');
+            block.style.display = 'flex';
             document.body.style.background = '#000';
             return;
         }
 
-        // функция для добавления сообщений с анимацией печати и задержкой
-        const logArea = document.getElementById('logArea');
-        const progressFill = document.getElementById('progressFillBar');
-        const percentSpan = document.getElementById('progressPercent');
-        const panicBtn = document.getElementById('panicButton');
-        
-        let currentProgress = 0;
-        let intervalId = null;
-        let step = 0;
-        let isCancelled = false;
-        let finalSequenceTriggered = false;
-        
-        // фейковая инфа об устройстве
-        const devices = ['Samsung SM-G998B', 'iPhone 14 Pro', 'Xiaomi 12', 'Google Pixel 6', 'OnePlus 9', 'Huawei P40', 'Realme GT'];
-        const randomDevice = devices[Math.floor(Math.random() * devices.length)];
-        document.getElementById('deviceInfo').innerText = randomDevice + ' | ' + (Math.random() > 0.5 ? 'AArch64' : 'ARMv8');
-        
-        // Добавляем строку в терминал с задержкой
-        function addLogMessage(text, delay = 300) {
+        // ---------- СЕРЬЁЗНЫЙ ХАКЕРСКИЙ СЦЕНАРИЙ ----------
+        const logWindow = document.getElementById('logWindow');
+        const progressFill = document.getElementById('hackFill');
+        const abortBtn = document.getElementById('abortBtn');
+
+        let progress = 0;
+        let hackCompleted = false;
+        let aborted = false;
+        let progressInterval = null;
+        let sequenceTimers = [];
+
+        // Функция добавления строки в терминал (с опциональной задержкой)
+        function addLine(text, delay = 0, isError = false) {
             return new Promise((resolve) => {
                 setTimeout(() => {
-                    if (!isCancelled && logArea) {
-                        const p = document.createElement('p');
-                        p.innerHTML = text;
-                        logArea.appendChild(p);
-                        p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        resolve();
-                    } else {
-                        resolve();
+                    if (aborted) {
+                        resolve(false);
+                        return;
                     }
+                    const lineDiv = document.createElement('div');
+                    lineDiv.className = 'log-line';
+                    lineDiv.style.color = isError ? '#bf5f5f' : '#2ea02e';
+                    lineDiv.innerHTML = text;
+                    logWindow.appendChild(lineDiv);
+                    // автоскролл вниз
+                    logWindow.scrollTop = logWindow.scrollHeight;
+                    resolve(true);
                 }, delay);
             });
         }
-        
-        // обновление прогресс бара (визуально)
-        function updateProgress(percent) {
-            if (percent > 100) percent = 100;
+
+        // Обновление прогресс-бара (стиль как у инструментария)
+        function setProgress(percent) {
+            if (aborted) return;
+            percent = Math.min(100, Math.max(0, percent));
+            progress = percent;
             progressFill.style.width = percent + '%';
-            percentSpan.innerText = Math.floor(percent) + '%';
-            currentProgress = percent;
         }
-        
-        // запускаем анимацию заполнения полосы с рандомной скоростью
-        function startProgressAnimation(maxDuration = 8000) {
+
+        // Имитация постепенного увеличения прогресса (до 99, потом завершение)
+        function startProgressiveFill(totalTime = 13000) {
             const startTime = Date.now();
-            const targetPercent = 100;
-            const animate = () => {
-                if (isCancelled) return;
+            const update = () => {
+                if (aborted || hackCompleted) return;
                 const elapsed = Date.now() - startTime;
-                let percent = Math.min(100, (elapsed / maxDuration) * 100);
-                // хаотичный псевдо-рандомный скачок: добавляем колебания
-                if (percent < 95) {
-                    percent += Math.sin(elapsed / 200) * 2;
-                }
-                percent = Math.min(100, Math.max(0, percent));
-                updateProgress(percent);
-                if (percent < 100 && !isCancelled) {
-                    requestAnimationFrame(animate);
-                } else if (percent >= 100 && !finalSequenceTriggered) {
-                    finalSequenceTriggered = true;
-                    endHackSequence();
+                let pct = Math.min(99, (elapsed / totalTime) * 100);
+                // добавляем нелинейность для реализма
+                if (pct > 30) pct += Math.sin(elapsed / 500) * 1.2;
+                if (pct > 80) pct += Math.random() * 0.8;
+                pct = Math.min(99, Math.max(0, pct));
+                setProgress(pct);
+                if (pct < 99 && !aborted) {
+                    requestAnimationFrame(update);
+                } else if (pct >= 99 && !aborted && !hackCompleted) {
+                    // прогресс дошел до 99 — вызываем финал
+                    if (!hackCompleted) finalizeHack();
                 }
             };
-            requestAnimationFrame(animate);
+            requestAnimationFrame(update);
         }
-        
-        async function endHackSequence() {
-            if (finalSequenceTriggered && !isCancelled) {
-                await addLogMessage('[⚠️] ДОСТУП К КАМЕРЕ ПОЛУЧЕН (имитация)', 400);
-                await addLogMessage('[📡] Перехват фотографий из галереи...', 600);
-                await addLogMessage('[💾] Копирование контактов, SMS, истории звонков', 700);
-                await addLogMessage('[🌐] Установлено удаленное управление через SSH туннель', 800);
-                await addLogMessage('[🔓] Ваше устройство полностью скомпрометировано.', 500);
-                await addLogMessage('[🎭] Демо-версия взлома. Никакие данные не пострадали. Это шутка!', 1000);
-                // пару страшных анимаций
-                document.querySelector('.container').classList.add('screen-shake');
-                setTimeout(() => document.querySelector('.container').classList.remove('screen-shake'), 800);
-                panicBtn.disabled = true;
-                panicBtn.innerText = '💀 ВЗЛОМ ЗАВЕРШЁН 💀';
-            }
+
+        // Финальная стадия: 100% + сообщение о полной компрометации
+        async function finalizeHack() {
+            if (hackCompleted || aborted) return;
+            hackCompleted = true;
+            setProgress(100);
+            await addLine("[✔] DUMP COMPLETED | EXFILTRATION DONE", 400);
+            await addLine("[!] ROOT ACCESS PERSISTENT | BACKDOOR DEPLOYED", 600);
+            await addLine("[⚠] REMOTE SHELL: 10.0.2.15:4443 | SESSION ACTIVE", 500);
+            await addLine("[+] ALL DATA TRANSFERRED → ENCRYPTED STORAGE", 400);
+            await addLine("[*] This is a demonstration. No actual data was stolen.", 700);
+            // деактивируем кнопку после завершения
+            abortBtn.disabled = true;
+            abortBtn.innerText = 'SESSION CAPTURED';
+            abortBtn.style.opacity = '0.5';
         }
-        
-        // основная цепочка событий с кучей анимаций
-        async function mainSequence() {
-            // Эффект глитча в заголовке
-            setInterval(() => {
-                if (Math.random() > 0.85 && !isCancelled) {
-                    const containerDiv = document.querySelector('.container');
-                    containerDiv.style.transform = 'rotate(0.5deg) scale(1.01)';
-                    setTimeout(() => containerDiv.style.transform = '', 80);
+
+        // Обработка abort (не помогает, только ускоряет неизбежное)
+        async function handleAbort() {
+            if (aborted || hackCompleted) return;
+            aborted = true;
+            abortBtn.disabled = true;
+            abortBtn.innerText = 'UNABLE TO ABORT';
+            // добавим пару строчек о невозможности прерывания
+            await addLine("[ERROR] ABORT SIGNAL IGNORED - PRIVILEGE ESCALATION ACTIVE", 0, true);
+            await addLine("[FORCE] proceeding with data extraction...", 300, true);
+            // продолжаем взлом, прогресс ускоряем
+            // перезапускаем прогресс с ускорением
+            hackCompleted = false;
+            aborted = false; // снимаем флаг, чтобы завершение сработало
+            // заново запускаем заполнение с ускорением (с текущего прогресса)
+            let currentProgress = progress;
+            const acceleration = setInterval(() => {
+                if (hackCompleted) {
+                    clearInterval(acceleration);
+                    return;
                 }
-            }, 800);
+                if (progress < 99) {
+                    let newP = progress + Math.random() * 2 + 1;
+                    if (newP > 99) newP = 99;
+                    setProgress(newP);
+                } else if (progress >= 99 && !hackCompleted) {
+                    clearInterval(acceleration);
+                    finalizeHack();
+                }
+            }, 60);
+        }
+
+        // Основная последовательность (очень серьёзный тон)
+        async function runExploit() {
+            // получаем данные устройства (фейковые, но выглядят настояще)
+            const platform = navigator.platform || 'Linux armv8l';
+            const userAgent = navigator.userAgent;
+            const deviceModel = /iPhone|iPad|Android/i.test(userAgent) ? 
+                (userAgent.match(/\(([^)]+)\)/)?.[1] || 'Unknown Device') : 'Mobile Node';
             
-            await addLogMessage('[✓] UID чипа: 04:7F:3A:2C:8B:FF:D1:9A', 500);
-            await addLogMessage('[!] Обнаружена уязвимость в NFC стеке...', 600);
-            await addLogMessage('[›] Внедрение шелл-кода в память телефона', 700);
-            await addLogMessage('[›] Обход SELinux / Защиты Google Play', 800);
-            await addLogMessage('[+] Получение ROOT-доступа', 900);
-            await addLogMessage('[+] Дамп паролей из KeyChain', 1000);
-            await addLogMessage('[⚠️] Данные шифруются и передаются на сервер...', 500);
-            // запускаем пару CSS анимаций на основе рандома
-            setInterval(() => {
-                if(!isCancelled && Math.random() > 0.8) {
-                    const logs = document.querySelectorAll('.terminal p');
-                    if(logs.length) logs[logs.length-1].style.animation = 'none';
-                    setTimeout(() => { if(logs.length) logs[logs.length-1].style.animation = 'fadeSlide 0.3s'; }, 10);
-                }
-            }, 1500);
+            await addLine("[>] NFC POLLING: 14443-A TYPE 2", 100);
+            await addLine("[+] UID CAPTURED: 04:A7:3C:2B:FF:D1", 400);
+            await addLine("[>] TARGET: " + deviceModel, 500);
+            await addLine("[>] KERNEL VERSION: 5.10.189-android12-9", 400);
+            await addLine("[*] EXPLOITING CVE-2024-32896 (NFC STACK OVERFLOW)", 700);
+            await addLine("[+] SHELLCODE INJECTED @ 0x7F3A2C00", 500);
+            await addLine("[+] SELINUX PERMISSIVE MODE SET", 400);
+            await addLine("[>] DUMPING /data/misc/keystore/user_0/", 600);
+            await addLine("[>] CAPTURING OAUTH TOKENS (CHROME/GOOGLE)", 700);
+            await addLine("[!] WIFI CREDENTIALS EXPORTED", 500);
+            await addLine("[>] STARTING MEMORY FORENSICS...", 300);
             
-            startProgressAnimation(10000); // заполнится за 10 сек
+            // анимация прогресса
+            startProgressiveFill(14000);
+            
+            // дополнительные строки в процессе (чтобы терминал "жил")
+            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[*] EXTRACTING SMS/CALL LOGS...", 0); }, 2000);
+            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[>] DOWNLOADING /sdcard/DCIM/*.jpg", 0); }, 3800);
+            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[!] CONTACT LIST HASHED: 482 ENTRIES", 0); }, 5500);
+            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[+] ESTABLISHING REVERSE SHELL TO C2 SERVER", 0); }, 7200);
+            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[*] SESSION PERSISTENCE WRITTEN TO CRON", 0); }, 9000);
         }
         
-        // кнопка паники - делает вид, что всё ускоряет и не помогает
-        function panicHandler() {
-            if (finalSequenceTriggered) return;
-            if (!isCancelled) {
-                isCancelled = true;
-                addLogMessage('[⚠️] Попытка отмены процесса...', 0);
-                addLogMessage('[❌] ОШИБКА: ОТМЕНА НЕВОЗМОЖНА. Процесс необратим.', 800);
-                addLogMessage('[🔥] Система защиты активирует ускоренную передачу данных', 400);
-                // заставляем прогресс резко прыгнуть до 100%
-                updateProgress(100);
-                if (!finalSequenceTriggered) {
-                    finalSequenceTriggered = true;
-                    endHackSequence();
-                }
-                panicBtn.innerText = '☠️ ОТМЕНА ПРОВАЛИЛАСЬ ☠️';
-                panicBtn.disabled = true;
-            }
-        }
-        
-        panicBtn.addEventListener('click', panicHandler);
-        
-        // случайный шейк при прокрутке / касании - неожиданные эффекты
-        document.body.addEventListener('touchstart', function() {
-            if (!isCancelled && Math.random() > 0.7 && !finalSequenceTriggered) {
-                document.querySelector('.container').style.transform = 'translateX(3px)';
-                setTimeout(() => document.querySelector('.container').style.transform = '', 100);
+        // Назначение кнопки Abort
+        abortBtn.addEventListener('click', () => {
+            if (!hackCompleted && !aborted) {
+                handleAbort();
             }
         });
+
+        // запуск
+        runExploit().catch(console.error);
         
-        // эффект моргания на разных элементах
-        const hackerAscii = document.querySelector('.hacker-ascii');
+        // дополнительный эффект: иногда терминал "мигает" как будто обновление экрана
         setInterval(() => {
-            if (!isCancelled && hackerAscii && Math.random() > 0.85) {
-                hackerAscii.style.opacity = '0.6';
-                setTimeout(() => { if(hackerAscii) hackerAscii.style.opacity = '1'; }, 120);
+            if (!hackCompleted && !aborted && progress < 95) {
+                const lines = document.querySelectorAll('.log-line');
+                if (lines.length > 2 && Math.random() > 0.85) {
+                    const lastLine = lines[lines.length-1];
+                    if (lastLine) lastLine.style.opacity = '0.7';
+                    setTimeout(() => { if(lastLine) lastLine.style.opacity = '1'; }, 80);
+                }
             }
-        }, 500);
-        
-        // запуск основного шоу
-        mainSequence();
-        
-        // дополнительно: постоянно добавляем мусорные строчки (случайные эффекты)
-        let extraInterval = setInterval(() => {
-            if (!isCancelled && !finalSequenceTriggered && currentProgress < 90) {
-                const fakeMsgs = [
-                    '[*] Декодирование iCloud токена...',
-                    '[~] Сканирование Bluetooth устройств рядом',
-                    '[>] Запись микрофона (фоновая активность)',
-                    '[!] Обнаружены сохраненные пароли Wi-Fi',
-                    '[+] Перехват 2FA SMS'
-                ];
-                const randMsg = fakeMsgs[Math.floor(Math.random() * fakeMsgs.length)];
-                addLogMessage(randMsg, 50);
-            } else if (finalSequenceTriggered) {
-                clearInterval(extraInterval);
-            }
-        }, 3000);
-        
-        // встряска экрана при достижении определенного процента
-        let progressWatcher = setInterval(() => {
-            if (currentProgress > 40 && currentProgress < 70 && !finalSequenceTriggered) {
-                document.querySelector('.container').classList.add('screen-shake');
-                setTimeout(() => document.querySelector('.container')?.classList.remove('screen-shake'), 300);
-                clearInterval(progressWatcher);
-            }
-        }, 200);
-        
+        }, 1200);
     })();
 </script>
 </body>
