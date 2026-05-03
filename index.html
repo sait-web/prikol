@@ -3,58 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Системное обновление...</title>
+    <title>Системное ядро</title>
     <style>
-        /* Основные стили: черный фон, зеленый текст, шрифт как в терминале */
+        /* СБРОС И БАЗА */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: #000;
-            color: #0f0; /* Ярко-зеленый */
+            color: #0f0;
             font-family: 'Courier New', Courier, monospace;
             margin: 0;
-            padding: 20px;
-            overflow: hidden; /* Убираем скроллбары для эффекта приложения */
+            padding: 0;
             height: 100vh;
+            width: 100vw;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: center; /* Центрируем контент по вертикали */
-            align-items: center;     /* Центрируем контент по горизонтали */
-            text-align: center;
+            justify-content: center;
+            align-items: center;
         }
 
-        #terminal {
-            width: 100%;
-            height: 100%;
-            word-wrap: break-word;
-            font-size: 14px;
-            line-height: 1.4;
-            text-shadow: 0 0 5px #0f0; /* Легкое свечение текста */
-            display: none; /* Скрыт до начала хаоса */
-            justify-content: flex-start;
-            text-align: left;
-        }
-
-        /* Мигающий курсор в конце */
-        .cursor {
-            display: inline-block;
-            width: 10px;
-            height: 18px;
-            background-color: #0f0;
-            animation: blink 0.5s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        /* Красный цвет для опасных сообщений */
-        .danger-text {
-            color: #ff3333;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-        
-        /* Стили для кнопок и предупреждений */
+        /* ЭКРАНЫ */
         .screen {
             position: absolute;
             top: 0;
@@ -66,56 +37,127 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-            box-sizing: border-box;
+            text-align: center;
+            z-index: 10;
+            background-color: #000;
         }
 
+        /* ТЕРМИНАЛ */
+        #terminal {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.3;
+            text-shadow: 0 0 4px #0f0;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        /* МОБИЛЬНАЯ АДАПТАЦИЯ */
+        @media (max-width: 600px) {
+            #terminal {
+                font-size: 11px;
+                padding: 10px;
+            }
+            .btn {
+                width: 90%;
+                font-size: 14px;
+            }
+        }
+
+        /* ЦВЕТА */
+        .danger-text {
+            color: #ff3333;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background-color: #0f0;
+            animation: blink 0.5s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* КНОПКИ */
         .btn {
             background: #0f0;
             color: #000;
-            border: none;
-            padding: 15px 30px;
+            border: 2px solid #0f0;
+            padding: 15px 20px;
             font-family: 'Courier New', monospace;
             font-weight: bold;
             font-size: 16px;
             cursor: pointer;
             margin-top: 20px;
-            box-shadow: 0 0 15px #0f0;
+            box-shadow: 0 0 10px #0f0;
             text-transform: uppercase;
+            transition: all 0.2s;
         }
 
+        .btn:active {
+            transform: scale(0.98);
+            background: #fff;
+        }
+
+        .btn-red {
+            background-color: #000;
+            color: #ff3333;
+            border-color: #ff3333;
+            box-shadow: 0 0 10px #ff3333;
+        }
+        
         .warning-box {
-            border: 2px solid #ff3333;
-            padding: 20px;
+            border: 1px solid #ff3333;
+            padding: 15px;
             margin-bottom: 20px;
-            max-width: 90%;
+            background: rgba(50, 0, 0, 0.3);
+            max-width: 100%;
         }
 
         .hidden {
             display: none !important;
         }
+        
+        .log-line {
+            margin-bottom: 4px;
+            display: block;
+        }
     </style>
 </head>
 <body>
 
-    <!-- ЭКРАН 1: Начальная кнопка -->
+    <!-- ЭКРАН 1: Старт -->
     <div id="screen-start" class="screen">
+        <div style="margin-bottom: 20px; font-size: 40px;">🔒</div>
         <button class="btn" onclick="showWarning()">ЗАПУСТИТЬ ПРОВЕРКУ СИСТЕМЫ</button>
     </div>
 
-    <!-- ЭКРАН 2: Предупреждение о невозможности остановки -->
+    <!-- ЭКРАН 2: Предупреждение -->
     <div id="screen-warning" class="screen hidden">
         <div class="warning-box">
-            <p class="danger-text" style="font-size: 18px; margin-bottom: 10px;">ВНИМАНИЕ!</p>
-            <p style="color: #fff; font-size: 14px; line-height: 1.5;">
+            <p class="danger-text" style="font-size: 16px; margin-bottom: 10px;">⚠️ КРИТИЧЕСКОЕ ПРЕДУПРЕЖДЕНИЕ</p>
+            <p style="color: #fff; font-size: 13px; line-height: 1.4; text-align: left;">
                 ПРОЦЕСС ИНИЦИИРОВАН.<br><br>
-                ЕГО НЕВОЗМОЖНО ОСТАНОВИТЬ.<br>
-                ДАЖЕ ПОСЛЕ ПЕРЕЗАГРУЗКИ ТЕЛЕФОНА ПЕРЕДАЧА ДАННЫХ БУДЕТ ПРОДОЛЖЕНА В ФОНОВОМ РЕЖИМЕ.
+                ОТМЕНА НЕВОЗМОЖНА.<br>
+                ДАЖЕ ПЕРЕЗАГРУЗКА УСТРОЙСТВА НЕ ОСТАНОВИТ ПЕРЕДАЧУ ПАКЕТОВ ДАННЫХ.
             </p>
         </div>
-        <button class="btn" style="background-color: #ff3333; color: #fff; box-shadow: 0 0 15px #ff3333;" onclick="startPrank()">ПОСМОТРЕТЬ ПРОЦЕСС</button>
+        <button class="btn btn-red" onclick="startPrank()">ПОСМОТРЕТЬ ПРОЦЕСС</button>
     </div>
 
-    <!-- ЭКРАН 3: Терминал с кодом -->
+    <!-- ЭКРАН 3: Терминал -->
     <div id="terminal"></div>
 
     <script>
@@ -123,22 +165,21 @@
         const screenStart = document.getElementById('screen-start');
         const screenWarning = document.getElementById('screen-warning');
         
-        // Набор символов для имитации кода
+        // Символы для "матрицы"
         const randomChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+-=[]{}|;':,./<>?";
         
-        // СПИСОК ДАННЫХ ДЛЯ ИТОГА (НА РУССКОМ)
+        // Данные для финала (НА РУССКОМ)
         const stolenData = [
-            { type: "ФОТОГРАФИИ", details: "1,243 файла", status: "ЗАГРУЖЕНО" },
-            { type: "WHATSAPP", details: "Все переписки", status: "СКОПИРОВАНО" },
+            { type: "ФОТО/ВИДЕО", details: "1,243 файла", status: "ЗАГРУЖЕНО" },
+            { type: "WHATSAPP", details: "Все чаты", status: "СКОПИРОВАНО" },
             { type: "TELEGRAM", details: "Секретные чаты", status: "ВЗЛОМАНО" },
             { type: "MAX MESSENGER", details: "Локальная база", status: "ПЕРЕХВАЧЕНО" },
-            { type: "ГЕОЛОКАЦИЯ", details: "История за 1 год", status: "ОТПРАВЛЕНО" },
-            { type: "БРАУЗЕР", details: "История поиска (включая инкогнито)", status: "СОХРАНЕНО" },
-            { type: "КОНТАКТЫ", details: "412 записей", status: "УКРАДЕНО" },
-            { type: "ПАРОЛИ", details: "Доступы к банкам и соцсетям", status: "ДЕШИФРОВАНО" }
+            { type: "ГЕОЛОКАЦИЯ", details: "История GPS", status: "ОТПРАВЛЕНО" },
+            { type: "БРАУЗЕР", details: "История + Куки", status: "СОХРАНЕНО" },
+            { type: "КОНТАКТЫ", details: "Телефонная книга", status: "УКРАДЕНО" },
+            { type: "ПАРОЛИ", details: "Доступы к банкам", status: "ДЕШИФРОВАНО" }
         ];
 
-        // Генерация случайной строки "кода"
         function getRandomString(length) {
             let result = '';
             for (let i = 0; i < length; i++) {
@@ -147,86 +188,82 @@
             return result;
         }
 
-        // Функция задержки (паузы)
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
-        // Шаг 1: Показать предупреждение
         function showWarning() {
             screenStart.classList.add('hidden');
             screenWarning.classList.remove('hidden');
         }
 
-        // Шаг 2: Запуск основного пранка
         async function startPrank() {
-            // Скрываем экраны с кнопками
+            // Переключение интерфейса
             screenWarning.classList.add('hidden');
+            terminal.style.display = 'block';
             
-            // Показываем терминал и включаем полноэкранный режим
-            terminal.style.display = 'flex';
+            // Полный экран
             try {
                 if (document.documentElement.requestFullscreen) {
                     await document.documentElement.requestFullscreen();
                 }
-            } catch (e) {
-                console.log("Full screen error");
-            }
+            } catch (e) {}
 
-            // 1. Начальные сообщения в терминале
-            terminal.innerHTML = "<span class='danger-text'>ВНИМАНИЕ: ОБНАРУЖЕНА УЯЗВИМОСТЬ!</span><br>";
-            terminal.innerHTML += "Инициализация удаленного доступа...<br>";
-            terminal.innerHTML += "Обход протоколов безопасности...<br><br>";
+            // 1. Начало (НА РУССКОМ)
+            terminal.innerHTML = "<span class='danger-text'>[ДОСТУП ПОЛУЧЕН]</span><br>";
+            terminal.innerHTML += "Подключение к удаленному серверу...<br>";
+            terminal.innerHTML += "Обход фаервола... ОК<br><br>";
             
-            await sleep(1500); // Ждем 1.5 секунды
+            await sleep(1000);
 
-            // 2. Быстрый поток "мусора" (5 секунд)
+            // 2. Быстрый поток (Хаос)
             const logContainer = document.createElement('div');
             terminal.appendChild(logContainer);
 
             const startTime = Date.now();
-            const duration = 5000; // Длительность хаоса
+            const duration = 5000; // 5 секунд хаоса
 
             while (Date.now() - startTime < duration) {
                 const line = document.createElement('div');
-                // Генерируем строку, похожую на хеш или путь к файлу
-                line.textContent = `> ${getRandomString(30)} [PROCESS_ID: ${Math.floor(Math.random() * 9999)}]`;
+                line.className = 'log-line';
+                line.style.color = '#0f0';
+                line.style.opacity = '0.8';
+                line.textContent = `> ${getRandomString(15)}::${getRandomString(10)} [ПАМЯТЬ:${Math.floor(Math.random()*99)}%]`;
                 logContainer.appendChild(line);
                 
-                // Автопрокрутка вниз
-                window.scrollTo(0, document.body.scrollHeight);
+                terminal.scrollTop = terminal.scrollHeight;
                 
-                await sleep(30); // Очень быстро
+                await sleep(40); 
             }
 
-            // Очищаем "хаос" и готовимся к итогу
+            // Очистка перед итогом
             logContainer.innerHTML = "";
+            
             terminal.innerHTML += "<br><span class='danger-text'>>>> ИЗВЛЕЧЕНИЕ ДАННЫХ ЗАВЕРШЕНО <<<</span><br><br>";
 
-            // 3. Вывод итога на русском (медленно и четко)
+            // 3. Итог (Медленно, НА РУССКОМ)
             for (let item of stolenData) {
                 const row = document.createElement('div');
-                row.style.marginBottom = "8px";
-                // Формируем красивую строку: [Тип данных] Детали ... СТАТУС
-                row.innerHTML = `[${item.type}] <span style="color:#fff">${item.details}</span> ... <span class='danger-text'>${item.status}</span>`;
+                row.className = 'log-line';
+                row.innerHTML = `<span style="color:#fff">[${item.type}]</span><br>`;
+                row.innerHTML += `&nbsp;&nbsp;-> ${item.details}<br>`;
+                row.innerHTML += `&nbsp;&nbsp;-> СТАТУС: <span class='danger-text'>${item.status}</span>`;
+                
                 terminal.appendChild(row);
+                terminal.scrollTop = terminal.scrollHeight;
                 
-                window.scrollTo(0, document.body.scrollHeight);
-                
-                // Пауза 800мс между строками, чтобы успели прочитать
-                await sleep(800);
+                await sleep(900);
             }
 
-            // 4. Финальное сообщение
+            // 4. Финал
             await sleep(1000);
             const finalMsg = document.createElement('div');
-            finalMsg.style.marginTop = "30px";
+            finalMsg.style.marginTop = "20px";
             finalMsg.style.borderTop = "1px dashed #0f0";
             finalMsg.style.paddingTop = "10px";
-            finalMsg.innerHTML = "ВСЕ ДАННЫЕ ОТПРАВЛЕНЫ НА УДАЛЕННЫЙ СЕРВЕР.<br>УСТРОЙСТВО СКОМПРОМЕТИРОВАНО.";
+            finalMsg.innerHTML = "<span class='danger-text'>СИСТЕМА ВЗЛОМАНА.</span><br>СЕССИЯ ЗАПИСАНА.";
             terminal.appendChild(finalMsg);
             
-            // Добавляем курсор в конец
             const cursor = document.createElement('span');
             cursor.className = 'cursor';
             terminal.appendChild(cursor);
