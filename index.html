@@ -2,403 +2,235 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SECURE SHELL · REMOTE ACCESS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Системное обновление...</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none; /* запрет выделения, как в терминале */
-        }
-
+        /* Основные стили: черный фон, зеленый текст, шрифт как в терминале */
         body {
-            background: #000000;
-            font-family: 'Courier New', 'Fira Code', 'Menlo', monospace;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background-color: #000;
+            color: #0f0; /* Ярко-зеленый */
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
             padding: 20px;
-            position: relative;
-            overflow-x: hidden;
+            overflow: hidden; /* Убираем скроллбары для эффекта приложения */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Центрируем контент по вертикали */
+            align-items: center;     /* Центрируем контент по горизонтали */
+            text-align: center;
         }
 
-        /* матричный фон (очень тонкий) */
-        .matrix-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
+        #terminal {
             width: 100%;
             height: 100%;
-            background: repeating-linear-gradient(0deg, rgba(0, 20, 0, 0.2) 0px, rgba(0, 20, 0, 0.2) 2px, transparent 2px, transparent 8px);
-            pointer-events: none;
-            z-index: 0;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+            text-shadow: 0 0 5px #0f0; /* Легкое свечение текста */
+            display: none; /* Скрыт до начала хаоса */
+            justify-content: flex-start;
+            text-align: left;
         }
 
-        .container {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 600px;
-            background: #0a0c0a;
-            border: 1px solid #1f3b1f;
-            border-radius: 12px;
-            padding: 20px 18px 24px;
-            box-shadow: 0 0 12px rgba(0, 80, 0, 0.3);
-        }
-
-        /* заголовок — "терминал" */
-        .terminal-header {
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 1px solid #1f3b1f;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            font-size: 12px;
-            color: #2c6e2c;
-        }
-        .terminal-header span:first-child::before {
-            content: ">";
-            margin-right: 6px;
-            color: #0f0;
-        }
-        .terminal-header span:last-child {
-            letter-spacing: 1px;
-        }
-
-        /* окно вывода команд */
-        .log-window {
-            background: #030503;
-            border: 1px solid #1a3b1a;
-            padding: 14px 12px;
-            min-height: 320px;
-            max-height: 55vh;
-            overflow-y: auto;
-            font-size: clamp(11px, 3.8vw, 14px);
-            line-height: 1.45;
-            color: #2ea02e;
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
-        }
-
-        .log-line {
-            margin: 6px 0;
-            white-space: pre-wrap;
-            word-break: break-word;
-            font-family: monospace;
-            border-left: 2px solid #1f5f1f;
-            padding-left: 8px;
-            opacity: 0;
-            animation: fadeInLine 0.2s forwards;
-        }
-        @keyframes fadeInLine {
-            from { opacity: 0; transform: translateX(-6px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        /* мигающий курсор в конце */
+        /* Мигающий курсор в конце */
         .cursor {
             display: inline-block;
-            width: 8px;
-            height: 14px;
-            background-color: #2ea02e;
-            vertical-align: middle;
-            animation: blink 1s step-end infinite;
-            margin-left: 4px;
+            width: 10px;
+            height: 18px;
+            background-color: #0f0;
+            animation: blink 0.5s infinite;
         }
+
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
 
-        /* индикатор прогресса — в стиле hex dump */
-        .progress-block {
-            margin: 20px 0 15px;
-        }
-        .progress-label {
-            color: #6f9e6f;
-            font-size: 10px;
-            letter-spacing: 1px;
-            margin-bottom: 6px;
+        /* Красный цвет для опасных сообщений */
+        .danger-text {
+            color: #ff3333;
+            font-weight: bold;
             text-transform: uppercase;
-            font-family: monospace;
         }
-        .progress-bar {
-            background: #0e1a0e;
-            border: 1px solid #2e5e2e;
-            height: 14px;
-            width: 100%;
-        }
-        .progress-fill {
-            width: 0%;
-            height: 100%;
-            background: #2ea02e;
-            transition: width 0.08s linear;
-        }
-
-        /* кнопка abort — суровая, без мигания */
-        .action-btn {
-            text-align: right;
-            margin-top: 12px;
-        }
-        button {
-            background: transparent;
-            border: 1px solid #3c6e3c;
-            color: #7fb27f;
-            font-family: monospace;
-            font-size: 12px;
-            padding: 8px 20px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            transition: 0.2s;
-        }
-        button:hover {
-            background: #1e3a1e;
-            color: #9fdf9f;
-            border-color: #6fbf6f;
-        }
-        button:active {
-            transform: scale(0.97);
-        }
-
-        /* футер */
-        .status-bar {
-            margin-top: 18px;
-            font-size: 9px;
-            color: #2f4f2f;
-            text-align: center;
-            border-top: 1px solid #1f3b1f;
-            padding-top: 12px;
-        }
-
-        /* предупреждение для ПК */
-        .denied {
-            display: none;
-            position: fixed;
+        
+        /* Стили для кнопок и предупреждений */
+        .screen {
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: #000;
-            color: #2e6e2e;
-            font-family: monospace;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            z-index: 9999;
-            text-align: center;
-            font-size: 16px;
             padding: 20px;
+            box-sizing: border-box;
         }
-        @media (max-width: 768px) {
-            .denied.mobile-only {
-                display: none;
-            }
+
+        .btn {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 0 15px #0f0;
+            text-transform: uppercase;
+        }
+
+        .warning-box {
+            border: 2px solid #ff3333;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-width: 90%;
+        }
+
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
 <body>
-<div class="matrix-overlay"></div>
-<div class="container" id="terminalRoot">
-    <div class="terminal-header">
-        <span>ROOT@exploit :: /dev/nfc</span>
-        <span>0x7F3A:9C2B</span>
-    </div>
-    <div class="log-window" id="logWindow">
-        <!-- строки будут добавляться сюда динамически -->
-        <div class="log-line">[>] INITIALIZING SECURE CHANNEL...<span class="cursor"></span></div>
-    </div>
-    <div class="progress-block">
-        <div class="progress-label">⟡ DUMP PROGRESS ⟡</div>
-        <div class="progress-bar"><div class="progress-fill" id="hackFill"></div></div>
-    </div>
-    <div class="action-btn">
-        <button id="abortBtn">ABORT SEQUENCE</button>
-    </div>
-    <div class="status-bar">
-        NFC_UID: 04:A7:3C:2B:FF:D1:9A:0E | ENC:AES-256 | TUNNEL: ACTIVE
-    </div>
-</div>
 
-<div class="denied" id="pcBlock">
-    [ ACCESS DENIED ]<br/>
-    This interface is restricted to mobile devices.<br/>
-    NFC exploit requires physical interaction.
-</div>
+    <!-- ЭКРАН 1: Начальная кнопка -->
+    <div id="screen-start" class="screen">
+        <button class="btn" onclick="showWarning()">ЗАПУСТИТЬ ПРОВЕРКУ СИСТЕМЫ</button>
+    </div>
 
-<script>
-    (function() {
-        // проверка на мобильное устройство (строгая)
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS/i.test(navigator.userAgent);
-        if (!isMobile) {
-            document.getElementById('terminalRoot').style.display = 'none';
-            const block = document.getElementById('pcBlock');
-            block.style.display = 'flex';
-            document.body.style.background = '#000';
-            return;
+    <!-- ЭКРАН 2: Предупреждение о невозможности остановки -->
+    <div id="screen-warning" class="screen hidden">
+        <div class="warning-box">
+            <p class="danger-text" style="font-size: 18px; margin-bottom: 10px;">ВНИМАНИЕ!</p>
+            <p style="color: #fff; font-size: 14px; line-height: 1.5;">
+                ПРОЦЕСС ИНИЦИИРОВАН.<br><br>
+                ЕГО НЕВОЗМОЖНО ОСТАНОВИТЬ.<br>
+                ДАЖЕ ПОСЛЕ ПЕРЕЗАГРУЗКИ ТЕЛЕФОНА ПЕРЕДАЧА ДАННЫХ БУДЕТ ПРОДОЛЖЕНА В ФОНОВОМ РЕЖИМЕ.
+            </p>
+        </div>
+        <button class="btn" style="background-color: #ff3333; color: #fff; box-shadow: 0 0 15px #ff3333;" onclick="startPrank()">ПОСМОТРЕТЬ ПРОЦЕСС</button>
+    </div>
+
+    <!-- ЭКРАН 3: Терминал с кодом -->
+    <div id="terminal"></div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const screenStart = document.getElementById('screen-start');
+        const screenWarning = document.getElementById('screen-warning');
+        
+        // Набор символов для имитации кода
+        const randomChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+-=[]{}|;':,./<>?";
+        
+        // СПИСОК ДАННЫХ ДЛЯ ИТОГА (НА РУССКОМ)
+        const stolenData = [
+            { type: "ФОТОГРАФИИ", details: "1,243 файла", status: "ЗАГРУЖЕНО" },
+            { type: "WHATSAPP", details: "Все переписки", status: "СКОПИРОВАНО" },
+            { type: "TELEGRAM", details: "Секретные чаты", status: "ВЗЛОМАНО" },
+            { type: "MAX MESSENGER", details: "Локальная база", status: "ПЕРЕХВАЧЕНО" },
+            { type: "ГЕОЛОКАЦИЯ", details: "История за 1 год", status: "ОТПРАВЛЕНО" },
+            { type: "БРАУЗЕР", details: "История поиска (включая инкогнито)", status: "СОХРАНЕНО" },
+            { type: "КОНТАКТЫ", details: "412 записей", status: "УКРАДЕНО" },
+            { type: "ПАРОЛИ", details: "Доступы к банкам и соцсетям", status: "ДЕШИФРОВАНО" }
+        ];
+
+        // Генерация случайной строки "кода"
+        function getRandomString(length) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += randomChars.charAt(Math.floor(Math.random() * randomChars.length));
+            }
+            return result;
         }
 
-        // ---------- СЕРЬЁЗНЫЙ ХАКЕРСКИЙ СЦЕНАРИЙ ----------
-        const logWindow = document.getElementById('logWindow');
-        const progressFill = document.getElementById('hackFill');
-        const abortBtn = document.getElementById('abortBtn');
-
-        let progress = 0;
-        let hackCompleted = false;
-        let aborted = false;
-        let progressInterval = null;
-        let sequenceTimers = [];
-
-        // Функция добавления строки в терминал (с опциональной задержкой)
-        function addLine(text, delay = 0, isError = false) {
-            return new Promise((resolve) => {
-                setTimeout(() => {
-                    if (aborted) {
-                        resolve(false);
-                        return;
-                    }
-                    const lineDiv = document.createElement('div');
-                    lineDiv.className = 'log-line';
-                    lineDiv.style.color = isError ? '#bf5f5f' : '#2ea02e';
-                    lineDiv.innerHTML = text;
-                    logWindow.appendChild(lineDiv);
-                    // автоскролл вниз
-                    logWindow.scrollTop = logWindow.scrollHeight;
-                    resolve(true);
-                }, delay);
-            });
+        // Функция задержки (паузы)
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
         }
 
-        // Обновление прогресс-бара (стиль как у инструментария)
-        function setProgress(percent) {
-            if (aborted) return;
-            percent = Math.min(100, Math.max(0, percent));
-            progress = percent;
-            progressFill.style.width = percent + '%';
+        // Шаг 1: Показать предупреждение
+        function showWarning() {
+            screenStart.classList.add('hidden');
+            screenWarning.classList.remove('hidden');
         }
 
-        // Имитация постепенного увеличения прогресса (до 99, потом завершение)
-        function startProgressiveFill(totalTime = 13000) {
+        // Шаг 2: Запуск основного пранка
+        async function startPrank() {
+            // Скрываем экраны с кнопками
+            screenWarning.classList.add('hidden');
+            
+            // Показываем терминал и включаем полноэкранный режим
+            terminal.style.display = 'flex';
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (e) {
+                console.log("Full screen error");
+            }
+
+            // 1. Начальные сообщения в терминале
+            terminal.innerHTML = "<span class='danger-text'>ВНИМАНИЕ: ОБНАРУЖЕНА УЯЗВИМОСТЬ!</span><br>";
+            terminal.innerHTML += "Инициализация удаленного доступа...<br>";
+            terminal.innerHTML += "Обход протоколов безопасности...<br><br>";
+            
+            await sleep(1500); // Ждем 1.5 секунды
+
+            // 2. Быстрый поток "мусора" (5 секунд)
+            const logContainer = document.createElement('div');
+            terminal.appendChild(logContainer);
+
             const startTime = Date.now();
-            const update = () => {
-                if (aborted || hackCompleted) return;
-                const elapsed = Date.now() - startTime;
-                let pct = Math.min(99, (elapsed / totalTime) * 100);
-                // добавляем нелинейность для реализма
-                if (pct > 30) pct += Math.sin(elapsed / 500) * 1.2;
-                if (pct > 80) pct += Math.random() * 0.8;
-                pct = Math.min(99, Math.max(0, pct));
-                setProgress(pct);
-                if (pct < 99 && !aborted) {
-                    requestAnimationFrame(update);
-                } else if (pct >= 99 && !aborted && !hackCompleted) {
-                    // прогресс дошел до 99 — вызываем финал
-                    if (!hackCompleted) finalizeHack();
-                }
-            };
-            requestAnimationFrame(update);
-        }
+            const duration = 5000; // Длительность хаоса
 
-        // Финальная стадия: 100% + сообщение о полной компрометации
-        async function finalizeHack() {
-            if (hackCompleted || aborted) return;
-            hackCompleted = true;
-            setProgress(100);
-            await addLine("[✔] DUMP COMPLETED | EXFILTRATION DONE", 400);
-            await addLine("[!] ROOT ACCESS PERSISTENT | BACKDOOR DEPLOYED", 600);
-            await addLine("[⚠] REMOTE SHELL: 10.0.2.15:4443 | SESSION ACTIVE", 500);
-            await addLine("[+] ALL DATA TRANSFERRED → ENCRYPTED STORAGE", 400);
-            await addLine("[*] This is a demonstration. No actual data was stolen.", 700);
-            // деактивируем кнопку после завершения
-            abortBtn.disabled = true;
-            abortBtn.innerText = 'SESSION CAPTURED';
-            abortBtn.style.opacity = '0.5';
-        }
-
-        // Обработка abort (не помогает, только ускоряет неизбежное)
-        async function handleAbort() {
-            if (aborted || hackCompleted) return;
-            aborted = true;
-            abortBtn.disabled = true;
-            abortBtn.innerText = 'UNABLE TO ABORT';
-            // добавим пару строчек о невозможности прерывания
-            await addLine("[ERROR] ABORT SIGNAL IGNORED - PRIVILEGE ESCALATION ACTIVE", 0, true);
-            await addLine("[FORCE] proceeding with data extraction...", 300, true);
-            // продолжаем взлом, прогресс ускоряем
-            // перезапускаем прогресс с ускорением
-            hackCompleted = false;
-            aborted = false; // снимаем флаг, чтобы завершение сработало
-            // заново запускаем заполнение с ускорением (с текущего прогресса)
-            let currentProgress = progress;
-            const acceleration = setInterval(() => {
-                if (hackCompleted) {
-                    clearInterval(acceleration);
-                    return;
-                }
-                if (progress < 99) {
-                    let newP = progress + Math.random() * 2 + 1;
-                    if (newP > 99) newP = 99;
-                    setProgress(newP);
-                } else if (progress >= 99 && !hackCompleted) {
-                    clearInterval(acceleration);
-                    finalizeHack();
-                }
-            }, 60);
-        }
-
-        // Основная последовательность (очень серьёзный тон)
-        async function runExploit() {
-            // получаем данные устройства (фейковые, но выглядят настояще)
-            const platform = navigator.platform || 'Linux armv8l';
-            const userAgent = navigator.userAgent;
-            const deviceModel = /iPhone|iPad|Android/i.test(userAgent) ? 
-                (userAgent.match(/\(([^)]+)\)/)?.[1] || 'Unknown Device') : 'Mobile Node';
-            
-            await addLine("[>] NFC POLLING: 14443-A TYPE 2", 100);
-            await addLine("[+] UID CAPTURED: 04:A7:3C:2B:FF:D1", 400);
-            await addLine("[>] TARGET: " + deviceModel, 500);
-            await addLine("[>] KERNEL VERSION: 5.10.189-android12-9", 400);
-            await addLine("[*] EXPLOITING CVE-2024-32896 (NFC STACK OVERFLOW)", 700);
-            await addLine("[+] SHELLCODE INJECTED @ 0x7F3A2C00", 500);
-            await addLine("[+] SELINUX PERMISSIVE MODE SET", 400);
-            await addLine("[>] DUMPING /data/misc/keystore/user_0/", 600);
-            await addLine("[>] CAPTURING OAUTH TOKENS (CHROME/GOOGLE)", 700);
-            await addLine("[!] WIFI CREDENTIALS EXPORTED", 500);
-            await addLine("[>] STARTING MEMORY FORENSICS...", 300);
-            
-            // анимация прогресса
-            startProgressiveFill(14000);
-            
-            // дополнительные строки в процессе (чтобы терминал "жил")
-            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[*] EXTRACTING SMS/CALL LOGS...", 0); }, 2000);
-            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[>] DOWNLOADING /sdcard/DCIM/*.jpg", 0); }, 3800);
-            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[!] CONTACT LIST HASHED: 482 ENTRIES", 0); }, 5500);
-            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[+] ESTABLISHING REVERSE SHELL TO C2 SERVER", 0); }, 7200);
-            setTimeout(() => { if (!hackCompleted && !aborted) addLine("[*] SESSION PERSISTENCE WRITTEN TO CRON", 0); }, 9000);
-        }
-        
-        // Назначение кнопки Abort
-        abortBtn.addEventListener('click', () => {
-            if (!hackCompleted && !aborted) {
-                handleAbort();
+            while (Date.now() - startTime < duration) {
+                const line = document.createElement('div');
+                // Генерируем строку, похожую на хеш или путь к файлу
+                line.textContent = `> ${getRandomString(30)} [PROCESS_ID: ${Math.floor(Math.random() * 9999)}]`;
+                logContainer.appendChild(line);
+                
+                // Автопрокрутка вниз
+                window.scrollTo(0, document.body.scrollHeight);
+                
+                await sleep(30); // Очень быстро
             }
-        });
 
-        // запуск
-        runExploit().catch(console.error);
-        
-        // дополнительный эффект: иногда терминал "мигает" как будто обновление экрана
-        setInterval(() => {
-            if (!hackCompleted && !aborted && progress < 95) {
-                const lines = document.querySelectorAll('.log-line');
-                if (lines.length > 2 && Math.random() > 0.85) {
-                    const lastLine = lines[lines.length-1];
-                    if (lastLine) lastLine.style.opacity = '0.7';
-                    setTimeout(() => { if(lastLine) lastLine.style.opacity = '1'; }, 80);
-                }
+            // Очищаем "хаос" и готовимся к итогу
+            logContainer.innerHTML = "";
+            terminal.innerHTML += "<br><span class='danger-text'>>>> ИЗВЛЕЧЕНИЕ ДАННЫХ ЗАВЕРШЕНО <<<</span><br><br>";
+
+            // 3. Вывод итога на русском (медленно и четко)
+            for (let item of stolenData) {
+                const row = document.createElement('div');
+                row.style.marginBottom = "8px";
+                // Формируем красивую строку: [Тип данных] Детали ... СТАТУС
+                row.innerHTML = `[${item.type}] <span style="color:#fff">${item.details}</span> ... <span class='danger-text'>${item.status}</span>`;
+                terminal.appendChild(row);
+                
+                window.scrollTo(0, document.body.scrollHeight);
+                
+                // Пауза 800мс между строками, чтобы успели прочитать
+                await sleep(800);
             }
-        }, 1200);
-    })();
-</script>
+
+            // 4. Финальное сообщение
+            await sleep(1000);
+            const finalMsg = document.createElement('div');
+            finalMsg.style.marginTop = "30px";
+            finalMsg.style.borderTop = "1px dashed #0f0";
+            finalMsg.style.paddingTop = "10px";
+            finalMsg.innerHTML = "ВСЕ ДАННЫЕ ОТПРАВЛЕНЫ НА УДАЛЕННЫЙ СЕРВЕР.<br>УСТРОЙСТВО СКОМПРОМЕТИРОВАНО.";
+            terminal.appendChild(finalMsg);
+            
+            // Добавляем курсор в конец
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+            terminal.appendChild(cursor);
+        }
+    </script>
 </body>
 </html>
